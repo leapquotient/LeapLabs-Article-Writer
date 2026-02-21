@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "LeapLabs Article Writer",
+  "version": "1.1.0",
+  "description": "Extract news/legal text and generate your newsroom prompt (no API).",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LeapLabs Article Writer"
+  },
+  "permissions": ["activeTab", "scripting", "storage", "clipboardWrite"]
+}
