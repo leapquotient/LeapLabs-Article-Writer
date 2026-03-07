@@ -135,3 +135,33 @@ document.getElementById("openChatGPT").addEventListener("click", () => {
   // Opens ChatGPT; you'll paste the prompt from clipboard/textarea
   chrome.tabs.create({ url: "https://chatgpt.com/" });
 });
+
+function summarizeText(text, maxSentences = 5) {
+  const stop = new Set(["the","a","an","and","or","but","if","then","than","to","of","in","on","for","with","as","by","at","from","that","this","those","these","is","are","was","were","be","been","being","it","its","into","about","over","under","after","before","not","no","so","such","their","there","here","which","who","whom","whose"]);
+  const sentences = (text.match(/[^.!?]+[.!?]+/g) || [text]).map(s => s.trim()).filter(Boolean);
+  const tokens = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t && !stop.has(t));
+  const freq = {};
+  for (const t of tokens) freq[t] = (freq[t] || 0) + 1;
+  const scores = sentences.map(s => {
+    const words = s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/);
+    let sum = 0;
+    for (const w of words) if (freq[w]) sum += freq[w];
+    return sum;
+  });
+  const idx = sentences.map((_, i) => i).sort((a, b) => scores[b] - scores[a]).slice(0, Math.min(maxSentences, sentences.length)).sort((a, b) => a - b);
+  const picks = idx.map(i => sentences[i]).join(" ");
+  return picks || sentences.slice(0, Math.min(3, sentences.length)).join(" ");
+}
+
+document.getElementById("summarize").addEventListener("click", () => {
+  chrome.storage.local.get(["lastExtract"], (res) => {
+    const ex = res.lastExtract;
+    if (!ex?.text) {
+      out.value = "First click Extract Text.";
+      return;
+    }
+    const summary = summarizeText(ex.text, 5);
+    out.value = `Summary ✅\n\nTITLE: ${ex.title}\nURL: ${ex.url}\n\n${summary}`;
+    setStatus("Summary ready ✅");
+  });
+});
